@@ -1,0 +1,42 @@
+{% comment %}
+  Custom Grid Section Skeleton
+{% endcomment %}
+
+<div class="custom-grid-section" id="custom-grid-{{ section.id }}">
+  <div class="custom-grid-container">
+    <h2>Custom Grid Section</h2>
+    <p>Skeleton for the custom Grid section created from scratch.</p>
+  </div>
+</div>
+
+<style>
+  .custom-grid-section {
+    padding: 60px 20px;
+    background-color: #ffffff;
+    text-align: center;
+  }
+  .custom-grid-container h2 {
+    margin: 0 0 10px 0;
+    font-size: 28px;
+    color: #1a1a1a;
+  }
+  .custom-grid-container p {
+    margin: 0;
+    font-size: 16px;
+    color: #616161;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Custom Grid",
+  "tag": "section",
+  "class": "section-custom-grid",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Custom Grid"
+    }
+  ]
+}
+{% endschema %}

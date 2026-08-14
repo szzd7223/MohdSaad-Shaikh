@@ -1,0 +1,43 @@
+{% comment %}
+  Custom Banner Section Skeleton
+{% endcomment %}
+
+<div class="custom-banner-section" id="custom-banner-{{ section.id }}">
+  <div class="custom-banner-container">
+    <h2>Custom Banner Section</h2>
+    <p>Skeleton for the custom Banner section created from scratch.</p>
+  </div>
+</div>
+
+<style>
+  .custom-banner-section {
+    padding: 60px 20px;
+    background-color: #f4f6f8;
+    text-align: center;
+    border-bottom: 1px solid #e1e3e5;
+  }
+  .custom-banner-container h2 {
+    margin: 0 0 10px 0;
+    font-size: 28px;
+    color: #1a1a1a;
+  }
+  .custom-banner-container p {
+    margin: 0;
+    font-size: 16px;
+    color: #616161;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Custom Banner",
+  "tag": "section",
+  "class": "section-custom-banner",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Custom Banner"
+    }
+  ]
+}
+{% endschema %}
