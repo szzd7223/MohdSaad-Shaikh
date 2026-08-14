@@ -1,30 +1,383 @@
 {% comment %}
-  Custom Banner Section Skeleton
+  ==============================================================================
+  Section Name: Custom Banner (The Gift Guide - Grid Layout)
+  Description: Custom Hero Banner built with 2-row grid structure:
+               Row 1: Full-width line-art illustration banner.
+               Row 2: Split 2-column container (Col 1: Text content & CTA, Col 2: Second design placeholder).
+  ==============================================================================
 {% endcomment %}
 
-<div class="custom-banner-section" id="custom-banner-{{ section.id }}">
-  <div class="custom-banner-container">
-    <h2>Custom Banner Section</h2>
-    <p>Skeleton for the custom Banner section created from scratch.</p>
+<div class="custom-banner" id="custom-banner-{{ section.id }}">
+  <!-- 1. Top Announcement Header Bar -->
+  <header class="custom-banner__header">
+    <div class="custom-banner__header-container">
+      <!-- Brand / Logo -->
+      <div class="custom-banner__logo">
+        <a href="{{ section.settings.logo_url | default: '/' }}" class="custom-banner__logo-link">
+          {{ section.settings.logo_text | default: 'TISSO VISON' }}
+        </a>
+      </div>
+      
+      <!-- Center Announcement Message -->
+      <div class="custom-banner__announcement">
+        <p class="custom-banner__announcement-text">
+          {{ section.settings.announcement_text | default: 'Find the ideal gift for your loved ones.' }}
+        </p>
+      </div>
+      
+      <!-- Top Action Button -->
+      <div class="custom-banner__header-action">
+        <a href="{{ section.settings.header_button_link | default: '#grid' }}" class="custom-banner__btn custom-banner__btn--yellow">
+          <span>{{ section.settings.header_button_text | default: 'CHOOSE GIFT' }}</span>
+          {% render 'icon-arrow', class: 'custom-banner__btn-arrow' %}
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. Main Hero Area (White Background, Grid Layout matching Figma) -->
+  <div class="custom-banner__hero">
+    <div class="custom-banner__hero-container">
+      
+      <!-- Row 1: Full-Width Illustration Image (SVG) -->
+      <div class="custom-banner__row-top">
+        <img 
+          src="{{ 'banner-top-lineart.svg' | asset_url }}" 
+          alt="The Gift Guide Illustration"
+          width="3840"
+          height="1065"
+          loading="eager"
+          class="custom-banner__top-image"
+        >
+      </div>
+
+      <!-- Row 2: 2-Column Split Layout -->
+      <div class="custom-banner__row-bottom">
+        <!-- Column 1: Text Content & Shop Now CTA -->
+        <div class="custom-banner__col custom-banner__col--text">
+          <h1 class="custom-banner__title">
+            {{ section.settings.banner_heading | default: 'The Gift Guide' }}
+          </h1>
+          
+          <div class="custom-banner__description">
+            <p>{{ section.settings.banner_description_line1 | default: 'Discover Joy: Your Ultimate Holiday Gift Destination.' }}</p>
+            <p>{{ section.settings.banner_description_line2 | default: 'Explore our curated selection and find the perfect gifts to delight your loved ones this holiday season.' }}</p>
+          </div>
+          
+          <div class="custom-banner__action">
+            <a href="{{ section.settings.cta_link | default: '#grid' }}" class="custom-banner__btn custom-banner__btn--black">
+              <span>{{ section.settings.cta_text | default: 'SHOP NOW' }}</span>
+              {% render 'icon-arrow', class: 'custom-banner__btn-arrow' %}
+            </a>
+          </div>
+        </div>
+
+        <!-- Column 2: Second Design Artwork (SVG) -->
+        <div class="custom-banner__col custom-banner__col--art">
+          <img 
+            src="{{ 'banner-bottom-art.svg' | asset_url }}" 
+            alt="The Gift Guide Bottom Art"
+            width="2374"
+            height="1072"
+            loading="eager"
+            class="custom-banner__bottom-art-image"
+          >
+        </div>
+      </div>
+
+    </div>
   </div>
+
+  <!-- 3. Bottom Ticker Banner Bar -->
+  <footer class="custom-banner__ticker">
+    <div class="custom-banner__ticker-content">
+      <p class="custom-banner__ticker-text">
+        {{ section.settings.ticker_text | default: 'SUSTAINABLE, ETHICALLY MADE CLOTHES IN SIZES XXS TO 6XL' }}
+      </p>
+    </div>
+  </footer>
 </div>
 
+{% comment %}
+  ==============================================================================
+  Component Styles (Vanilla CSS)
+  ==============================================================================
+{% endcomment %}
 <style>
-  .custom-banner-section {
-    padding: 60px 20px;
-    background-color: #f4f6f8;
-    text-align: center;
-    border-bottom: 1px solid #e1e3e5;
-  }
-  .custom-banner-container h2 {
-    margin: 0 0 10px 0;
-    font-size: 28px;
-    color: #1a1a1a;
-  }
-  .custom-banner-container p {
+  /* Root Container & Font Setup */
+  #custom-banner-{{ section.id }} {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #000000;
+    background-color: #ffffff;
+    width: 100%;
     margin: 0;
-    font-size: 16px;
-    color: #616161;
+    padding: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  #custom-banner-{{ section.id }} *,
+  #custom-banner-{{ section.id }} *::before,
+  #custom-banner-{{ section.id }} *::after {
+    box-sizing: inherit;
+  }
+
+  /* --------------------------------------------------------------------------
+     1. Top Announcement Header Bar
+     -------------------------------------------------------------------------- */
+  .custom-banner__header {
+    background-color: #F5F5F5;
+    border-bottom: 1px solid #EAEAEA;
+    width: 100%;
+    padding: 12px 32px;
+  }
+
+  .custom-banner__header-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .custom-banner__logo-link {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #000000;
+    text-decoration: none;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .custom-banner__announcement {
+    flex: 1;
+    text-align: center;
+  }
+
+  .custom-banner__announcement-text {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 400;
+    color: #2B2B2B;
+    letter-spacing: 0.2px;
+  }
+
+  .custom-banner__header-action {
+    display: flex;
+    align-items: center;
+  }
+
+  /* Buttons Base Styling */
+  .custom-banner__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+  }
+
+  .custom-banner__btn--yellow {
+    background-color: #FFF04D;
+    color: #000000;
+    padding: 12px 24px;
+    border-radius: 0px;
+  }
+
+  .custom-banner__btn--yellow:hover {
+    background-color: #FFE81A;
+    transform: translateY(-1px);
+  }
+
+  .custom-banner__btn--black {
+    background-color: #000000;
+    color: #ffffff;
+    padding: 14px 28px;
+    border-radius: 0px;
+  }
+
+  .custom-banner__btn--black:hover {
+    background-color: #222222;
+    transform: translateY(-1px);
+  }
+
+  .custom-banner__btn-arrow {
+    transition: transform 0.2s ease-in-out;
+  }
+
+  .custom-banner__btn:hover .custom-banner__btn-arrow {
+    transform: translateX(4px);
+  }
+
+  /* --------------------------------------------------------------------------
+     2. Main Hero Layout (Row 1: Full Illustration, Row 2: 2-Column Split)
+     -------------------------------------------------------------------------- */
+  .custom-banner__hero {
+    background-color: #ffffff;
+    width: 100%;
+  }
+
+  .custom-banner__hero-container {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  /* Row 1: Top Illustration Image */
+  .custom-banner__row-top {
+    width: 100%;
+    overflow: hidden;
+    background-color: #ffffff;
+    margin: 0;
+    padding: 0;
+    line-height: 0;
+  }
+
+  .custom-banner__top-image {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+  }
+
+  /* Row 2: 2-Column Split Layout */
+  .custom-banner__row-bottom {
+    display: grid;
+    grid-template-columns: minmax(320px, 440px) 1fr;
+    gap: 0;
+    padding: 0;
+    margin: 0;
+    align-items: center;
+    background-color: #ffffff;
+  }
+
+  .custom-banner__col--text {
+    padding: 30px 20px 30px 48px;
+    max-width: 440px;
+  }
+
+  .custom-banner__title {
+    font-size: 54px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #000000;
+    margin: 0 0 24px 0;
+    letter-spacing: -1px;
+  }
+
+  .custom-banner__description {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #222222;
+    margin: 0 0 32px 0;
+  }
+
+  .custom-banner__description p {
+    margin: 0 0 8px 0;
+  }
+
+  .custom-banner__description p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Second Column Art Image (Seamless connection with top artwork) */
+  .custom-banner__col--art {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    line-height: 0;
+  }
+
+  .custom-banner__bottom-art-image {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+  }
+
+  /* --------------------------------------------------------------------------
+     3. Bottom Ticker Bar
+     -------------------------------------------------------------------------- */
+  .custom-banner__ticker {
+    background-color: #F5F5F5;
+    border-top: 1px solid #EAEAEA;
+    padding: 16px 20px;
+    text-align: center;
+  }
+
+  .custom-banner__ticker-text {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #111111;
+  }
+
+  /* --------------------------------------------------------------------------
+     Responsive Media Queries
+     -------------------------------------------------------------------------- */
+  @media screen and (max-width: 991px) {
+    .custom-banner__header {
+      padding: 12px 20px;
+    }
+
+    .custom-banner__row-bottom {
+      gap: 32px;
+      padding: 48px 32px;
+    }
+
+    .custom-banner__title {
+      font-size: 42px;
+    }
+  }
+
+  @media screen and (max-width: 767px) {
+    .custom-banner__header-container {
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .custom-banner__announcement {
+      order: 3;
+    }
+
+    .custom-banner__header-action {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .custom-banner__btn--yellow {
+      width: 100%;
+    }
+
+    .custom-banner__row-bottom {
+      grid-template-columns: 1fr;
+      gap: 36px;
+      padding: 36px 20px;
+    }
+
+    .custom-banner__title {
+      font-size: 36px;
+    }
+
+    .custom-banner__btn--black {
+      width: 100%;
+    }
   }
 </style>
 
@@ -33,7 +386,83 @@
   "name": "Custom Banner",
   "tag": "section",
   "class": "section-custom-banner",
-  "settings": [],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Top Header Settings"
+    },
+    {
+      "type": "text",
+      "id": "logo_text",
+      "label": "Logo Text",
+      "default": "TISSO VISON"
+    },
+    {
+      "type": "url",
+      "id": "logo_url",
+      "label": "Logo URL"
+    },
+    {
+      "type": "text",
+      "id": "announcement_text",
+      "label": "Announcement Text",
+      "default": "Find the ideal gift for your loved ones."
+    },
+    {
+      "type": "text",
+      "id": "header_button_text",
+      "label": "Header Button Text",
+      "default": "CHOOSE GIFT"
+    },
+    {
+      "type": "url",
+      "id": "header_button_link",
+      "label": "Header Button Link"
+    },
+    {
+      "type": "header",
+      "content": "Hero Content Settings"
+    },
+    {
+      "type": "text",
+      "id": "banner_heading",
+      "label": "Banner Heading",
+      "default": "The Gift Guide"
+    },
+    {
+      "type": "text",
+      "id": "banner_description_line1",
+      "label": "Description Line 1",
+      "default": "Discover Joy: Your Ultimate Holiday Gift Destination."
+    },
+    {
+      "type": "text",
+      "id": "banner_description_line2",
+      "label": "Description Line 2",
+      "default": "Explore our curated selection and find the perfect gifts to delight your loved ones this holiday season."
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "CTA Button Text",
+      "default": "SHOP NOW"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA Button Link"
+    },
+    {
+      "type": "header",
+      "content": "Bottom Ticker Settings"
+    },
+    {
+      "type": "text",
+      "id": "ticker_text",
+      "label": "Ticker Bar Text",
+      "default": "SUSTAINABLE, ETHICALLY MADE CLOTHES IN SIZES XXS TO 6XL"
+    }
+  ],
   "presets": [
     {
       "name": "Custom Banner"
