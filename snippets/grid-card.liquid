@@ -1,0 +1,45 @@
+{% comment %}
+  ==============================================================================
+  Snippet Name: grid-card
+  Description: Reusable modular Grid Card component rendering shopify product data or fallback.
+  Parameters:
+    - index: Item index (1..6)
+    - handle: Product handle
+    - product: Product object
+  ==============================================================================
+{% endcomment %}
+
+{% assign current_product = product %}
+{% if current_product == blank and handle != blank %}
+  {% assign current_product = all_products[handle] %}
+{% endif %}
+
+<div class="custom-grid__card" data-card-index="{{ index }}" data-product-handle="{{ current_product.handle | default: handle }}">
+  <div class="custom-grid__media">
+    {% if current_product != blank and current_product.featured_image != blank %}
+      <img 
+        src="{{ current_product.featured_image | image_url: width: 800 }}" 
+        alt="{{ current_product.title | escape }}"
+        width="800"
+        height="800"
+        loading="lazy"
+        class="custom-grid__image"
+      >
+    {% else %}
+      <!-- Fallback Placeholder -->
+      <div class="custom-grid__placeholder">
+        <span class="custom-grid__placeholder-text">{{ label | default: 'Image' }}</span>
+      </div>
+    {% endif %}
+
+    <!-- Interactive Hotspot Plus (+) Button Overlay -->
+    <button 
+      type="button" 
+      class="custom-grid__hotspot-btn custom-grid__hotspot-btn--pos-{{ index }}" 
+      aria-label="View product details for {{ current_product.title | default: label }}"
+      data-product-handle="{{ current_product.handle | default: handle }}"
+    >
+      {% render 'icon-plus', class: 'custom-grid__hotspot-icon' %}
+    </button>
+  </div>
+</div>

@@ -1,29 +1,167 @@
 {% comment %}
-  Custom Grid Section Skeleton
+  ==============================================================================
+  Section Name: Custom Grid
+  Description: Modular 3x2 Product Grid section built from scratch.
+               Uses snippets/grid-card.liquid and snippets/icon-plus.liquid.
+               Displays 6 card placeholders ("Image 1", "Image 2" ... "Image 6")
+               with hotspot (+) button overlays.
+  ==============================================================================
 {% endcomment %}
 
-<div class="custom-grid-section" id="custom-grid-{{ section.id }}">
-  <div class="custom-grid-container">
-    <h2>Custom Grid Section</h2>
-    <p>Skeleton for the custom Grid section created from scratch.</p>
+{% assign grid_handles = "black-leather-bag,blue-silk-tuxedo,chequered-red-shirt,classic-leather-jacket,classic-varsity-top,dark-denim-top" | split: "," %}
+
+<div class="custom-grid" id="custom-grid-{{ section.id }}">
+  <div class="custom-grid__container">
+    <div class="custom-grid__wrapper">
+      {% for handle in grid_handles %}
+        {% assign p = all_products[handle] %}
+        {% capture fallback_label %}Product {{ forloop.index }}{% endcapture %}
+        {% render 'grid-card', index: forloop.index, handle: handle, product: p, label: fallback_label %}
+      {% endfor %}
+    </div>
   </div>
 </div>
 
+{% comment %} Quick View Product Popup Modal Component {% endcomment %}
+{% render 'product-popup-modal' %}
+
+{% comment %}
+  ==============================================================================
+  Component Styles (Vanilla CSS)
+  ==============================================================================
+{% endcomment %}
 <style>
-  .custom-grid-section {
-    padding: 60px 20px;
+  /* Root Section Setup */
+  #custom-grid-{{ section.id }} {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background-color: #ffffff;
-    text-align: center;
+    width: 100%;
+    padding: 60px 48px;
+    box-sizing: border-box;
   }
-  .custom-grid-container h2 {
-    margin: 0 0 10px 0;
-    font-size: 28px;
-    color: #1a1a1a;
+
+  #custom-grid-{{ section.id }} *,
+  #custom-grid-{{ section.id }} *::before,
+  #custom-grid-{{ section.id }} *::after {
+    box-sizing: inherit;
   }
-  .custom-grid-container p {
-    margin: 0;
-    font-size: 16px;
-    color: #616161;
+
+  .custom-grid__container {
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  /* 3x2 Grid Layout */
+  .custom-grid__wrapper {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+
+  /* Grid Card Item Styling */
+  .custom-grid__card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background-color: #F3F4F6;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .custom-grid__card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+  }
+
+  .custom-grid__media {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .custom-grid__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Image Placeholder Box */
+  .custom-grid__placeholder {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #F8F9FA 0%, #E9ECEF 100%);
+    border: 1px dashed #CED4DA;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .custom-grid__placeholder-text {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #495057;
+    text-transform: uppercase;
+  }
+
+  /* Hotspot Plus (+) Button Overlay */
+  .custom-grid__hotspot-btn {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.95);
+    color: #000000;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 10;
+    padding: 0;
+  }
+
+  .custom-grid__hotspot-btn:hover {
+    background-color: #000000;
+    color: #ffffff;
+    transform: scale(1.15);
+  }
+
+  /* Dynamic Hotspot Positions to match preview screenshot */
+  .custom-grid__hotspot-btn--pos-1 { top: 62%; left: 52%; }
+  .custom-grid__hotspot-btn--pos-2 { top: 52%; right: 18%; }
+  .custom-grid__hotspot-btn--pos-3 { top: 32%; right: 28%; }
+  .custom-grid__hotspot-btn--pos-4 { top: 35%; right: 35%; }
+  .custom-grid__hotspot-btn--pos-5 { top: 38%; right: 32%; }
+  .custom-grid__hotspot-btn--pos-6 { top: 68%; left: 42%; }
+
+  /* --------------------------------------------------------------------------
+     Responsive Design
+     -------------------------------------------------------------------------- */
+  @media screen and (max-width: 991px) {
+    #custom-grid-{{ section.id }} {
+      padding: 48px 24px;
+    }
+
+    .custom-grid__wrapper {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+  }
+
+  @media screen and (max-width: 600px) {
+    #custom-grid-{{ section.id }} {
+      padding: 36px 16px;
+    }
+
+    .custom-grid__wrapper {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
   }
 </style>
 
