@@ -60,8 +60,12 @@
           </h1>
           
           <div class="custom-banner__description">
-            <p>{{ section.settings.banner_description_line1 | default: 'Discover Joy: Your Ultimate Holiday Gift Destination.' }}</p>
-            <p>{{ section.settings.banner_description_line2 | default: 'Explore our curated selection and find the perfect gifts to delight your loved ones this holiday season.' }}</p>
+            {% if section.settings.banner_description != blank %}
+              {{ section.settings.banner_description | newline_to_br }}
+            {% else %}
+              <p>{{ section.settings.banner_description_line1 | default: 'Discover Joy: Your Ultimate Holiday Gift Destination.' }}</p>
+              <p>{{ section.settings.banner_description_line2 | default: 'Explore our curated selection and find the perfect gifts to delight your loved ones this holiday season.' }}</p>
+            {% endif %}
           </div>
           
           <div class="custom-banner__action">
@@ -106,7 +110,7 @@
 <style>
   /* Root Container & Font Setup */
   #custom-banner-{{ section.id }} {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Jost', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color: #000000;
     background-color: #ffffff;
     width: 100%;
@@ -187,27 +191,69 @@
   }
 
   .custom-banner__btn--yellow {
+    position: relative;
     background-color: #FFF04D;
     color: #000000;
     padding: 12px 24px;
     border-radius: 0px;
+    overflow: hidden;
+    z-index: 1;
+    transition: color 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  .custom-banner__btn--yellow::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #000000;
+    z-index: -1;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
   }
 
   .custom-banner__btn--yellow:hover {
-    background-color: #FFE81A;
-    transform: translateY(-1px);
+    color: #ffffff;
+  }
+
+  .custom-banner__btn--yellow:hover::before {
+    transform: scaleX(1);
   }
 
   .custom-banner__btn--black {
+    position: relative;
     background-color: #000000;
     color: #ffffff;
     padding: 14px 28px;
     border-radius: 0px;
+    overflow: hidden;
+    z-index: 1;
+    transition: color 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  .custom-banner__btn--black::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #FFF04D;
+    z-index: -1;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
   }
 
   .custom-banner__btn--black:hover {
-    background-color: #222222;
-    transform: translateY(-1px);
+    color: #000000;
+  }
+
+  .custom-banner__btn--black:hover::before {
+    transform: scaleX(1);
   }
 
   .custom-banner__btn-arrow {
@@ -428,6 +474,12 @@
       "id": "banner_heading",
       "label": "Banner Heading",
       "default": "The Gift Guide"
+    },
+    {
+      "type": "textarea",
+      "id": "banner_description",
+      "label": "Banner Description",
+      "default": "Discover Joy: Your Ultimate Holiday Gift Destination.\nExplore our curated selection and find the perfect gifts to delight your loved ones this holiday season."
     },
     {
       "type": "text",
