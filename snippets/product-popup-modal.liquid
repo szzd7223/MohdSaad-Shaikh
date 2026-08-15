@@ -1,72 +1,58 @@
 {% comment %}
   ==============================================================================
   Snippet Name: product-popup-modal
-  Description: Modern Vanilla JavaScript Product Quick View Popup Modal.
-               Fetches product JSON dynamically from Shopify AJAX API, renders 
-               options/variants, handles option selection, and posts to /cart/add.js.
+  Description: Compact Quick View Popup Modal matching exact design spec (2nd screenshot).
+               Features thumbnail header, segmented Color selector, dropdown Size picker,
+               and functional AJAX Add to Cart button with arrow icon.
   ==============================================================================
 {% endcomment %}
 
 <div class="product-popup-modal" id="ProductPopupModal" aria-hidden="true" role="dialog" aria-modal="true">
   <div class="product-popup-modal__backdrop" id="ProductPopupBackdrop"></div>
   
-  <div class="product-popup-modal__container">
+  <div class="product-popup-modal__card">
     <!-- Close Button -->
     <button type="button" class="product-popup-modal__close-btn" id="ProductPopupCloseBtn" aria-label="Close modal">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <line x1="18" y1="6" x2="6" y2="18"></line>
         <line x1="6" y1="6" x2="18" y2="18"></line>
       </svg>
     </button>
 
-    <div class="product-popup-modal__content">
-      <!-- Left Column: Product Image Gallery -->
-      <div class="product-popup-modal__gallery">
-        <div class="product-popup-modal__image-wrapper">
-          <img id="ProductPopupImage" src="" alt="" width="600" height="600" class="product-popup-modal__image">
-        </div>
+    <!-- Top Header: Product Thumbnail Left + Info Right -->
+    <div class="product-popup-modal__header">
+      <div class="product-popup-modal__media">
+        <img id="ProductPopupImage" src="{{ 'banner-top-lineart.svg' | asset_url }}" alt="" width="100" height="100" class="product-popup-modal__image">
       </div>
-
-      <!-- Right Column: Product Details & Dynamic Variant Form -->
-      <div class="product-popup-modal__details">
-        <h2 id="ProductPopupTitle" class="product-popup-modal__title">Loading...</h2>
-        <div id="ProductPopupPrice" class="product-popup-modal__price"></div>
-        
+      <div class="product-popup-modal__info">
+        <h3 id="ProductPopupTitle" class="product-popup-modal__title">Product Name</h3>
+        <div id="ProductPopupPrice" class="product-popup-modal__price">$0.00</div>
         <div id="ProductPopupDescription" class="product-popup-modal__description"></div>
-
-        <!-- Dynamic Form -->
-        <form id="ProductPopupForm" class="product-popup-modal__form">
-          <input type="hidden" name="id" id="ProductPopupVariantId" value="">
-
-          <!-- Dynamic Variant Options Container (Size, Color, etc.) -->
-          <div id="ProductPopupOptionsContainer" class="product-popup-modal__options"></div>
-
-          <!-- Quantity Picker -->
-          <div class="product-popup-modal__quantity-row">
-            <label for="ProductPopupQuantity" class="product-popup-modal__label">Quantity</label>
-            <div class="product-popup-modal__qty-picker">
-              <button type="button" class="product-popup-modal__qty-btn" id="ProductPopupQtyMinus" aria-label="Decrease quantity">&minus;</button>
-              <input type="number" id="ProductPopupQuantity" name="quantity" value="1" min="1" class="product-popup-modal__qty-input">
-              <button type="button" class="product-popup-modal__qty-btn" id="ProductPopupQtyPlus" aria-label="Increase quantity">&plus;</button>
-            </div>
-          </div>
-
-          <!-- Add to Cart Button -->
-          <button type="submit" id="ProductPopupAddToCartBtn" class="product-popup-modal__add-btn">
-            <span id="ProductPopupAddToCartText">ADD TO CART</span>
-          </button>
-          
-          <!-- Status Message -->
-          <div id="ProductPopupMessage" class="product-popup-modal__message" aria-live="polite"></div>
-        </form>
       </div>
     </div>
+
+    <!-- Form: Variant Selectors + Add to Cart -->
+    <form id="ProductPopupForm" class="product-popup-modal__form">
+      <input type="hidden" name="id" id="ProductPopupVariantId" value="">
+
+      <!-- Dynamic Variant Options Container (Color Segmented Box + Size Dropdown) -->
+      <div id="ProductPopupOptionsContainer" class="product-popup-modal__options"></div>
+
+      <!-- Add to Cart Button -->
+      <button type="submit" id="ProductPopupAddToCartBtn" class="product-popup-modal__add-btn">
+        <span id="ProductPopupAddToCartText">ADD TO CART</span>
+        {% render 'icon-arrow', class: 'product-popup-modal__btn-arrow' %}
+      </button>
+      
+      <!-- Status Message -->
+      <div id="ProductPopupMessage" class="product-popup-modal__message" aria-live="polite"></div>
+    </form>
   </div>
 </div>
 
 {% comment %}
   ==============================================================================
-  Modal Styling (Vanilla CSS)
+  Modal Component Styles (Vanilla CSS matching target design)
   ==============================================================================
 {% endcomment %}
 <style>
@@ -82,7 +68,7 @@
     justify-content: center;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
     font-family: 'Jost', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
 
@@ -97,70 +83,57 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(4px);
+    background-color: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(2px);
   }
 
-  .product-popup-modal__container {
+  .product-popup-modal__card {
     position: relative;
     z-index: 2;
     background-color: #ffffff;
-    width: 90%;
-    max-width: 860px;
-    max-height: 90vh;
-    border-radius: 4px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-    overflow-y: auto;
-    transform: translateY(20px) scale(0.98);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    width: 340px;
+    max-width: 90vw;
+    padding: 24px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    border: 1px solid #EAEAEA;
+    box-sizing: border-box;
+    transform: scale(0.96);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .product-popup-modal.is-active .product-popup-modal__container {
-    transform: translateY(0) scale(1);
+  .product-popup-modal.is-active .product-popup-modal__card {
+    transform: scale(1);
   }
 
   .product-popup-modal__close-btn {
     position: absolute;
-    top: 16px;
-    right: 16px;
+    top: 10px;
+    right: 10px;
     background: transparent;
     border: none;
     cursor: pointer;
-    padding: 8px;
+    padding: 6px;
     color: #000000;
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 10;
-    transition: transform 0.2s ease;
   }
 
-  .product-popup-modal__close-btn:hover {
-    transform: rotate(90deg);
-  }
-
-  .product-popup-modal__content {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
-    padding: 40px;
-  }
-
-  .product-popup-modal__gallery {
-    width: 100%;
+  /* Header Layout (Thumbnail Left + Info Right) */
+  .product-popup-modal__header {
     display: flex;
-    align-items: center;
-    justify-content: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    align-items: flex-start;
   }
 
-  .product-popup-modal__image-wrapper {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    background-color: #F8F9FA;
+  .product-popup-modal__media {
+    width: 90px;
+    height: 90px;
+    flex-shrink: 0;
+    background-color: #f8f8f8;
     overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
   }
 
   .product-popup-modal__image {
@@ -170,164 +143,175 @@
     display: block;
   }
 
-  .product-popup-modal__details {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+  .product-popup-modal__info {
+    flex: 1;
+    min-width: 0;
   }
 
   .product-popup-modal__title {
-    font-size: 26px;
-    font-weight: 700;
-    color: #000000;
-    margin: 0 0 12px 0;
-    line-height: 1.2;
+    font-size: 15px;
+    font-weight: 500;
+    color: #111111;
+    margin: 0 0 4px 0;
+    line-height: 1.3;
   }
 
   .product-popup-modal__price {
-    font-size: 20px;
+    font-size: 14px;
     font-weight: 600;
-    color: #1a1a1a;
-    margin-bottom: 16px;
+    color: #111111;
+    margin-bottom: 6px;
   }
 
   .product-popup-modal__description {
-    font-size: 14px;
-    line-height: 1.6;
-    color: #555555;
-    margin-bottom: 24px;
-    max-height: 120px;
-    overflow-y: auto;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #666666;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
-  /* Option Selectors */
+  /* Form & Options */
   .product-popup-modal__option-group {
-    margin-bottom: 20px;
+    margin-bottom: 16px;
   }
 
   .product-popup-modal__label {
+    font-size: 12px;
+    font-weight: 400;
+    color: #333333;
+    margin-bottom: 6px;
     display: block;
-    font-size: 13px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #111111;
-    margin-bottom: 8px;
   }
 
-  .product-popup-modal__option-pills {
+  /* Segmented Buttons (e.g. Color) */
+  .product-popup-modal__segmented-box {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    border: 1px solid #000000;
+    width: 100%;
+    overflow: hidden;
   }
 
-  .product-popup-modal__pill {
-    padding: 8px 16px;
-    border: 1px solid #DCDCDC;
-    background-color: #ffffff;
+  .product-popup-modal__segment-btn {
+    flex: 1;
+    padding: 10px;
+    background: #ffffff;
     color: #000000;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 500;
+    border: none;
+    border-right: 1px solid #000000;
     cursor: pointer;
+    text-align: center;
     transition: all 0.2s ease;
-    border-radius: 0px;
   }
 
-  .product-popup-modal__pill:hover {
-    border-color: #000000;
+  .product-popup-modal__segment-btn:last-child {
+    border-right: none;
   }
 
-  .product-popup-modal__pill.is-selected {
+  .product-popup-modal__segment-btn.is-selected {
     background-color: #000000;
     color: #ffffff;
-    border-color: #000000;
   }
 
-  .product-popup-modal__pill:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-    text-decoration: line-through;
+  /* Dropdown Select (e.g. Size) */
+  .product-popup-modal__select-wrapper {
+    position: relative;
+    width: 100%;
   }
 
-  /* Quantity Row */
-  .product-popup-modal__quantity-row {
-    margin-bottom: 24px;
-  }
-
-  .product-popup-modal__qty-picker {
-    display: inline-flex;
-    align-items: center;
+  .product-popup-modal__select {
+    width: 100%;
+    padding: 10px 36px 10px 14px;
     border: 1px solid #000000;
-    height: 44px;
-  }
-
-  .product-popup-modal__qty-btn {
-    background: transparent;
-    border: none;
-    width: 40px;
-    height: 100%;
-    font-size: 18px;
-    font-weight: 600;
-    cursor: pointer;
+    background: #ffffff;
+    font-size: 13px;
+    font-weight: 400;
     color: #000000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .product-popup-modal__qty-btn:hover {
-    background-color: #f0f0f0;
-  }
-
-  .product-popup-modal__qty-input {
-    width: 48px;
-    height: 100%;
-    border: none;
-    border-left: 1px solid #000000;
-    border-right: 1px solid #000000;
-    text-align: center;
-    font-size: 15px;
-    font-weight: 600;
-    color: #000000;
-    -moz-appearance: textfield;
-  }
-
-  .product-popup-modal__qty-input::-webkit-outer-spin-button,
-  .product-popup-modal__qty-input::-webkit-inner-spin-button {
+    appearance: none;
     -webkit-appearance: none;
-    margin: 0;
+    cursor: pointer;
+    border-radius: 0px;
+    outline: none;
+  }
+
+  .product-popup-modal__select-chevron {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: #000000;
   }
 
   /* Add to Cart Button */
   .product-popup-modal__add-btn {
+    position: relative;
     width: 100%;
     background-color: #000000;
     color: #ffffff;
-    padding: 16px;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
+    padding: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
     text-transform: uppercase;
     border: none;
     cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.1s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    overflow: hidden;
+    z-index: 1;
+    transition: color 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    margin-top: 8px;
+  }
+
+  .product-popup-modal__add-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #FFF04D;
+    z-index: -1;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
   }
 
   .product-popup-modal__add-btn:hover {
-    background-color: #222222;
+    color: #000000;
+  }
+
+  .product-popup-modal__add-btn:hover::before {
+    transform: scaleX(1);
+  }
+
+  .product-popup-modal__btn-arrow {
+    transition: transform 0.2s ease;
+  }
+
+  .product-popup-modal__add-btn:hover .product-popup-modal__btn-arrow {
+    transform: translateX(4px);
   }
 
   .product-popup-modal__add-btn:disabled {
     background-color: #CCCCCC;
     cursor: not-allowed;
+    color: #666666;
   }
 
   .product-popup-modal__message {
-    margin-top: 12px;
-    font-size: 13px;
-    font-weight: 600;
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 500;
     text-align: center;
-    min-height: 20px;
+    min-height: 16px;
   }
 
   .product-popup-modal__message.is-success {
@@ -336,14 +320,6 @@
 
   .product-popup-modal__message.is-error {
     color: #d32f2f;
-  }
-
-  @media screen and (max-width: 767px) {
-    .product-popup-modal__content {
-      grid-template-columns: 1fr;
-      gap: 20px;
-      padding: 24px;
-    }
   }
 </style>
 
@@ -356,11 +332,9 @@
   (function() {
     'use strict';
 
-    // Store state
     let currentProductData = null;
     let selectedOptionValues = {};
 
-    // Elements
     const modal = document.getElementById('ProductPopupModal');
     const backdrop = document.getElementById('ProductPopupBackdrop');
     const closeBtn = document.getElementById('ProductPopupCloseBtn');
@@ -370,50 +344,36 @@
     const descEl = document.getElementById('ProductPopupDescription');
     const optionsContainer = document.getElementById('ProductPopupOptionsContainer');
     const variantIdInput = document.getElementById('ProductPopupVariantId');
-    const qtyInput = document.getElementById('ProductPopupQuantity');
-    const qtyMinusBtn = document.getElementById('ProductPopupQtyMinus');
-    const qtyPlusBtn = document.getElementById('ProductPopupQtyPlus');
     const addToCartBtn = document.getElementById('ProductPopupAddToCartBtn');
     const addToCartText = document.getElementById('ProductPopupAddToCartText');
     const messageEl = document.getElementById('ProductPopupMessage');
     const form = document.getElementById('ProductPopupForm');
 
-    // Helper: Format Money
     function formatMoney(cents) {
       if (typeof cents === 'string') { cents = cents.replace('.', ''); }
       let value = '';
-      const placeholderRegex = /\{\{\s*(\w+)\s*\}\}/;
       const formatString = '${{amount}}';
-      
-      function defaultOption(opt, def) {
-        return (typeof opt == 'undefined') ? def : opt;
-      }
-
+      function defaultOption(opt, def) { return (typeof opt == 'undefined') ? def : opt; }
       function formatWithDelimiters(number, precision, thousands, decimal) {
         precision = defaultOption(precision, 2);
         thousands = defaultOption(thousands, ',');
         decimal = defaultOption(decimal, '.');
-
         if (isNaN(number) || number == null) { return 0; }
-
         number = (number / 100.0).toFixed(precision);
         const parts = number.split('.');
         const dollars = parts[0].replace(/(\d)(?=(\d\d\d)+(?!\d))/g, '$1' + thousands);
         const cents = parts[1] ? (decimal + parts[1]) : '';
         return dollars + cents;
       }
-
       return formatWithDelimiters(cents, 2);
     }
 
-    // Open Modal
     function openModal() {
       modal.classList.add('is-active');
       modal.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
     }
 
-    // Close Modal
     function closeModal() {
       modal.classList.remove('is-active');
       modal.setAttribute('aria-hidden', 'true');
@@ -422,7 +382,6 @@
       messageEl.className = 'product-popup-modal__message';
     }
 
-    // Attach Event Listeners to Hotspot Buttons (Event Delegation)
     document.addEventListener('click', function(e) {
       const btn = e.target.closest('.custom-grid__hotspot-btn');
       if (btn) {
@@ -434,7 +393,6 @@
       }
     });
 
-    // Close Event Listeners
     if (closeBtn) closeBtn.addEventListener('click', closeModal);
     if (backdrop) backdrop.addEventListener('click', closeModal);
     document.addEventListener('keydown', function(e) {
@@ -443,21 +401,6 @@
       }
     });
 
-    // Quantity Buttons
-    if (qtyMinusBtn) {
-      qtyMinusBtn.addEventListener('click', function() {
-        let val = parseInt(qtyInput.value, 10) || 1;
-        if (val > 1) qtyInput.value = val - 1;
-      });
-    }
-    if (qtyPlusBtn) {
-      qtyPlusBtn.addEventListener('click', function() {
-        let val = parseInt(qtyInput.value, 10) || 1;
-        qtyInput.value = val + 1;
-      });
-    }
-
-    // Fetch Product Data from Shopify API (/products/{handle}.js)
     function fetchProductData(handle) {
       openModal();
       titleEl.textContent = 'Loading...';
@@ -482,71 +425,102 @@
         });
     }
 
-    // Render Product Details & Dynamic Option Selectors
     function renderProductDetails(product) {
       titleEl.textContent = product.title;
       priceEl.textContent = formatMoney(product.price);
       
-      // Strip HTML tags for clean description text if needed, or use innerHTML
-      descEl.innerHTML = product.description || 'Discover premium quality and exceptional style with this item.';
-      
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = product.description || '';
+      descEl.textContent = tempDiv.textContent || tempDiv.innerText || 'This item is crafted with premium quality materials.';
+
       if (product.featured_image) {
         imageEl.src = product.featured_image;
         imageEl.alt = product.title;
       }
 
-      // Reset Selected Options
       selectedOptionValues = {};
       optionsContainer.innerHTML = '';
 
       if (product.options && product.options.length > 0 && product.options[0].name !== 'Title') {
-        product.options.forEach(function(option, index) {
+        product.options.forEach(function(option) {
           const optionGroup = document.createElement('div');
           optionGroup.className = 'product-popup-modal__option-group';
 
           const label = document.createElement('label');
           label.className = 'product-popup-modal__label';
           label.textContent = option.name;
+          optionGroup.appendChild(label);
 
-          const pillsContainer = document.createElement('div');
-          pillsContainer.className = 'product-popup-modal__option-pills';
-
-          // Set default selected value to first option value
           selectedOptionValues[option.name] = option.values[0];
 
-          option.values.forEach(function(value, valIdx) {
-            const pill = document.createElement('button');
-            pill.type = 'button';
-            pill.className = 'product-popup-modal__pill' + (valIdx === 0 ? ' is-selected' : '');
-            pill.textContent = value;
-            pill.setAttribute('data-option-name', option.name);
-            pill.setAttribute('data-option-value', value);
+          const isColorOption = option.name.toLowerCase().includes('color') || option.name.toLowerCase().includes('colour');
 
-            pill.addEventListener('click', function() {
-              // Update pills active state
-              const siblings = pillsContainer.querySelectorAll('.product-popup-modal__pill');
-              siblings.forEach(function(s) { s.classList.remove('is-selected'); });
-              pill.classList.add('is-selected');
+          if (isColorOption && option.values.length <= 4) {
+            // Render Segmented Buttons for Color
+            const segmentedBox = document.createElement('div');
+            segmentedBox.className = 'product-popup-modal__segmented-box';
 
-              // Update state & matching variant
-              selectedOptionValues[option.name] = value;
+            option.values.forEach(function(val, valIdx) {
+              const segBtn = document.createElement('button');
+              segBtn.type = 'button';
+              segBtn.className = 'product-popup-modal__segment-btn' + (valIdx === 0 ? ' is-selected' : '');
+              segBtn.textContent = val;
+
+              segBtn.addEventListener('click', function() {
+                const siblings = segmentedBox.querySelectorAll('.product-popup-modal__segment-btn');
+                siblings.forEach(function(s) { s.classList.remove('is-selected'); });
+                segBtn.classList.add('is-selected');
+                selectedOptionValues[option.name] = val;
+                updateMatchingVariant();
+              });
+
+              segmentedBox.appendChild(segBtn);
+            });
+
+            optionGroup.appendChild(segmentedBox);
+          } else {
+            // Render Dropdown Select for Size & Other Options
+            const selectWrapper = document.createElement('div');
+            selectWrapper.className = 'product-popup-modal__select-wrapper';
+
+            const select = document.createElement('select');
+            select.className = 'product-popup-modal__select';
+
+            const defaultOpt = document.createElement('option');
+            defaultOpt.value = '';
+            defaultOpt.textContent = 'Choose your ' + option.name.toLowerCase();
+            defaultOpt.disabled = true;
+            select.appendChild(defaultOpt);
+
+            option.values.forEach(function(val, valIdx) {
+              const opt = document.createElement('option');
+              opt.value = val;
+              opt.textContent = val;
+              if (valIdx === 0) opt.selected = true;
+              select.appendChild(opt);
+            });
+
+            select.addEventListener('change', function() {
+              selectedOptionValues[option.name] = select.value;
               updateMatchingVariant();
             });
 
-            pillsContainer.appendChild(pill);
-          });
+            const chevron = document.createElement('div');
+            chevron.className = 'product-popup-modal__select-chevron';
+            chevron.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>';
 
-          optionGroup.appendChild(label);
-          optionGroup.appendChild(pillsContainer);
+            selectWrapper.appendChild(select);
+            selectWrapper.appendChild(chevron);
+            optionGroup.appendChild(selectWrapper);
+          }
+
           optionsContainer.appendChild(optionGroup);
         });
       }
 
-      // Initial Variant Match
       updateMatchingVariant();
     }
 
-    // Match Selected Options to Product Variant
     function updateMatchingVariant() {
       if (!currentProductData || !currentProductData.variants) return;
 
@@ -576,14 +550,11 @@
       }
     }
 
-    // Submit Add to Cart via Shopify AJAX API (/cart/add.js)
     if (form) {
       form.addEventListener('submit', function(e) {
         e.preventDefault();
         
         const variantId = variantIdInput.value;
-        const quantity = parseInt(qtyInput.value, 10) || 1;
-
         if (!variantId) return;
 
         addToCartBtn.disabled = true;
@@ -599,7 +570,7 @@
           },
           body: JSON.stringify({
             id: variantId,
-            quantity: quantity
+            quantity: 1
           })
         })
         .then(function(res) {

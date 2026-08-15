@@ -3,8 +3,7 @@
   Section Name: Custom Grid
   Description: Modular 3x2 Product Grid section built from scratch.
                Uses snippets/grid-card.liquid and snippets/icon-plus.liquid.
-               Displays 6 card placeholders ("Image 1", "Image 2" ... "Image 6")
-               with hotspot (+) button overlays.
+               Features 2-column mobile layout matching target screenshot.
   ==============================================================================
 {% endcomment %}
 
@@ -12,6 +11,12 @@
 
 <div class="custom-grid" id="custom-grid-{{ section.id }}">
   <div class="custom-grid__container">
+    {% if section.settings.grid_title != blank %}
+      <h2 class="custom-grid__title">{{ section.settings.grid_title }}</h2>
+    {% else %}
+      <h2 class="custom-grid__title">Tisso vison in the wild</h2>
+    {% endif %}
+
     <div class="custom-grid__wrapper">
       {% for handle in grid_handles %}
         {% assign p = all_products[handle] %}
@@ -49,6 +54,15 @@
   .custom-grid__container {
     max-width: 1280px;
     margin: 0 auto;
+  }
+
+  .custom-grid__title {
+    font-size: 32px;
+    font-weight: 400;
+    color: #111111;
+    text-align: left;
+    margin: 0 0 36px 0;
+    letter-spacing: -0.5px;
   }
 
   /* 3x2 Grid Layout */
@@ -131,7 +145,7 @@
     transform: scale(1.15);
   }
 
-  /* Dynamic Hotspot Positions to match preview screenshot */
+  /* Hotspot Positions */
   .custom-grid__hotspot-btn--pos-1 { top: 62%; left: 52%; }
   .custom-grid__hotspot-btn--pos-2 { top: 52%; right: 18%; }
   .custom-grid__hotspot-btn--pos-3 { top: 32%; right: 28%; }
@@ -140,7 +154,7 @@
   .custom-grid__hotspot-btn--pos-6 { top: 68%; left: 42%; }
 
   /* --------------------------------------------------------------------------
-     Responsive Design
+     Responsive Design (2-Column Grid on Mobile)
      -------------------------------------------------------------------------- */
   @media screen and (max-width: 991px) {
     #custom-grid-{{ section.id }} {
@@ -153,14 +167,20 @@
     }
   }
 
-  @media screen and (max-width: 600px) {
+  @media screen and (max-width: 767px) {
     #custom-grid-{{ section.id }} {
       padding: 36px 16px;
     }
 
+    .custom-grid__title {
+      font-size: 26px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
     .custom-grid__wrapper {
-      grid-template-columns: 1fr;
-      gap: 20px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
     }
   }
 </style>
@@ -170,7 +190,14 @@
   "name": "Custom Grid",
   "tag": "section",
   "class": "section-custom-grid",
-  "settings": [],
+  "settings": [
+    {
+      "type": "text",
+      "id": "grid_title",
+      "label": "Grid Section Title",
+      "default": "Tisso vison in the wild"
+    }
+  ],
   "presets": [
     {
       "name": "Custom Grid"
