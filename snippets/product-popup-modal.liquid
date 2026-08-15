@@ -329,6 +329,11 @@
   ==============================================================================
 {% endcomment %}
 <script>
+  window.theme = window.theme || {};
+  window.theme.moneyFormat = {{ shop.money_format | json }};
+  window.theme.currencySymbol = {{ cart.currency.symbol | json }};
+  window.theme.currencyCode = {{ cart.currency.iso_code | json }};
+
   (function() {
     'use strict';
 
@@ -352,7 +357,9 @@
     function formatMoney(cents) {
       if (typeof cents === 'string') { cents = cents.replace('.', ''); }
       let value = '';
-      const formatString = '${{amount}}';
+      const placeholderRegex = /\{\{\s*(\w+)\s*\}\}/;
+      const formatString = (window.theme && window.theme.moneyFormat) ? window.theme.moneyFormat : '${{amount}}';
+      
       function defaultOption(opt, def) { return (typeof opt == 'undefined') ? def : opt; }
       function formatWithDelimiters(number, precision, thousands, decimal) {
         precision = defaultOption(precision, 2);
@@ -365,7 +372,27 @@
         const cents = parts[1] ? (decimal + parts[1]) : '';
         return dollars + cents;
       }
-      return formatWithDelimiters(cents, 2);
+
+      if (formatString.match(placeholderRegex)) {
+        switch (formatString.match(placeholderRegex)[1]) {
+          case 'amount':
+            value = formatWithDelimiters(cents, 2);
+            break;
+          case 'amount_no_decimals':
+            value = formatWithDelimiters(cents, 0);
+            break;
+          case 'amount_with_comma_separator':
+            value = formatWithDelimiters(cents, 2, '.', ',');
+            break;
+          case 'amount_no_decimals_with_comma_separator':
+            value = formatWithDelimiters(cents, 0, '.', ',');
+            break;
+          default:
+            value = formatWithDelimiters(cents, 2);
+        }
+        return formatString.replace(placeholderRegex, value);
+      }
+      return (window.theme.currencySymbol || '$') + formatWithDelimiters(cents, 2);
     }
 
     function openModal() {
